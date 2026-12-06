@@ -17,6 +17,8 @@
 # SELF-HEAL retry only: it re-publishes when a push-triggered run failed
 # mid-flight (GitHub outage, transient fetch failure); after a
 # content-identical bump it recompiles and skips until the next bump.
+# Renovate's registry-pin merges land most days and count as repository
+# activity, so GitHub's 60-day inactivity rule never disables the schedule.
 name: Publish
 
 on:
@@ -44,26 +46,12 @@ jobs:
     runs-on: ubuntu-26.04
     permissions:
       contents: write # gh release create (tag + assets)
-      actions: write # workflow self-keepalive (see the step below)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # No step pushes with checkout-persisted credentials (gh uses
           # the GH_TOKEN env); do not leave the token in .git/config.
           persist-credentials: false
-      # Keepalive: GitHub disables scheduled workflows after 60 days
-      # without repository activity, and cron runs themselves do not
-      # count as activity. Renovate's registry-pin bumps normally keep
-      # the repo active, but if both upstreams (or Renovate itself)
-      # went quiet for 60 days the self-heal cron would die silently,
-      # so every run re-enables the workflow to reset the inactivity
-      # clock (the standard keepalive pattern). Silent publisher death
-      # is the failure mode consumers cannot see: they would keep
-      # fetching an aging catalog forever.
-      - name: Keepalive (reset the 60-day scheduled-workflow timer)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/publish.yaml/enable"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "stable"
@@ -83,5 +71,5 @@ jobs:
           # path's suffix from the tag, so a Renovate bump across a major
           # boundary needs no second edit here.
           # renovate: datasource=go depName=github.com/cplieger/toolbelt/v3
-          TOOLCATALOG_VERSION: v3.15.3
+          TOOLCATALOG_VERSION: v3.16.0-dev.32
         run: bash scripts/publish.sh
