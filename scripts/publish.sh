@@ -17,10 +17,9 @@ TOOLCATALOG_VERSION="${TOOLCATALOG_VERSION:?set TOOLCATALOG_VERSION (toolbelt ta
 # A tag this cannot parse stops here, not at a 404 mid-fetch.
 TOOLCATALOG_MAJOR="${TOOLCATALOG_VERSION%%.*}"
 case "$TOOLCATALOG_MAJOR" in
-  v0 | v1) TOOLCATALOG_MODULE="github.com/cplieger/toolbelt" ;;
-  v[1-9]*) TOOLCATALOG_MODULE="github.com/cplieger/toolbelt/${TOOLCATALOG_MAJOR}" ;;
+  v[2-9] | v[1-9][0-9]*) TOOLCATALOG_MODULE="github.com/cplieger/toolbelt/${TOOLCATALOG_MAJOR}" ;;
   *)
-    echo "publish: ERROR TOOLCATALOG_VERSION='${TOOLCATALOG_VERSION}' is not a vN tag" >&2
+    echo "publish: ERROR TOOLCATALOG_VERSION='${TOOLCATALOG_VERSION}' is not a v2-or-later tag" >&2
     exit 1
     ;;
 esac
