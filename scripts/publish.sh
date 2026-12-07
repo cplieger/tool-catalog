@@ -64,7 +64,10 @@ echo "publish: ${STAMP}"
 # tolerates CRLF from web-UI note edits and pins one line; any breakage fails
 # SAFE, as a duplicate publish rather than a skipped needed one.
 if [ "$DRY_RUN" != "1" ]; then
-  last=$(gh release view --repo "$REPO" --json body --jq .body 2>/dev/null | tr -d '\r' | grep -m1 -F 'refs: ' || true)
+  # The body is read whole before grep: grep -m1 at the end of a pipe exits at
+  # its first match and can SIGPIPE the producer under pipefail (SC2337).
+  body=$(gh release view --repo "$REPO" --json body --jq .body 2>/dev/null || true)
+  last=$(grep -m1 -F 'refs: ' <<<"${body//$'\r'/}" || true)
   if [ "$last" = "$STAMP" ]; then
     echo "publish: up to date, nothing to do"
     exit 0
