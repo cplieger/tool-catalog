@@ -13,10 +13,11 @@
 # the new floor on merge (the floor digest is part of the idempotence
 # stamp); a script-only change exercises the script and no-ops at the
 # stamp. A run whose catalog matches the latest release's, ignoring its
-# build time and ref labels, publishes nothing. The daily cron is a
-# SELF-HEAL retry only: it re-publishes when a push-triggered run failed
-# mid-flight (GitHub outage, transient fetch failure); after a
-# content-identical bump it recompiles and skips until the next bump.
+# build time and registry tag and commit values, publishes nothing. The
+# daily cron is a SELF-HEAL retry only: it re-publishes when a
+# push-triggered run failed mid-flight (GitHub outage, transient fetch
+# failure); after a content-identical bump it recompiles and skips until
+# the next bump.
 # Renovate's registry-pin merges land most days and count as repository
 # activity, so GitHub's 60-day inactivity rule never disables the schedule.
 name: Publish
@@ -71,5 +72,5 @@ jobs:
           # path's suffix from the tag, so a Renovate bump across a major
           # boundary needs no second edit here.
           # renovate: datasource=go depName=github.com/cplieger/toolbelt/v3
-          TOOLCATALOG_VERSION: v3.16.0-dev.36
+          TOOLCATALOG_VERSION: v3.16.0-dev.37
         run: bash scripts/publish.sh

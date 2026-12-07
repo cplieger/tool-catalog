@@ -49,13 +49,15 @@ for v in MISE_COMMIT AQUA_COMMIT; do
     exit 1
   fi
 done
-REFS="mise=${MISE_REF},aqua=${AQUA_REF}"
+# toolcatalog writes each tag into the catalog's `refs` and each commit into its
+# `commits`, so the catalog records the tree it was compiled from.
+REFS="mise=${MISE_REF}@${MISE_COMMIT},aqua=${AQUA_REF}@${AQUA_COMMIT}"
 # The stamp carries commits as well as tags (a moved tag must re-publish, never
 # skip) and the floor and first-party digests, so a change to either file
 # re-publishes and the merge verifies it instead of waiting for the next bump.
 FLOOR_DIGEST=$(sha256sum "$FLOOR" | cut -c1-12)
 FIRST_PARTY_DIGEST=$(sha256sum "$FIRST_PARTY" | cut -c1-12)
-STAMP="refs: mise=${MISE_REF}@${MISE_COMMIT},aqua=${AQUA_REF}@${AQUA_COMMIT} lane: ${TOOLCATALOG_VERSION} floor: ${FLOOR_DIGEST} first-party: ${FIRST_PARTY_DIGEST}"
+STAMP="refs: ${REFS} lane: ${TOOLCATALOG_VERSION} floor: ${FLOOR_DIGEST} first-party: ${FIRST_PARTY_DIGEST}"
 echo "publish: ${STAMP}"
 
 # Skip when the newest release already carries this exact stamp. The marker read
@@ -93,13 +95,17 @@ ENTRIES=$(jq '.entries | length' "$WORK/tool-catalog.json")
 
 # The stamp tracks inputs, and most input bumps (a toolbelt release, a registry
 # tag that touches no compiled entry) leave the catalog unchanged apart from its
-# build time and the tag labels in `refs`. Publishing that serves no consumer,
-# so compare the content without those two fields. A failed read of the latest
-# asset falls through to a publish, the same fail-safe as the stamp read.
+# build time and the values in `refs` and `commits`. Publishing that serves no
+# consumer, so compare the content without the build time and with those two
+# maps reduced to their registry names: a registry added, dropped or newly
+# given a commit is content consumers decode, and must publish. A failed read of
+# the latest asset falls through to a publish, the same fail-safe as the stamp
+# read.
 prev="$WORK/latest.json"
 unchanged=0
+CONTENT='del(.generated) | (.refs, .commits) |= (if type == "object" then keys else . end)'
 if gh release download --repo "$REPO" --pattern tool-catalog.json --output "$prev" 2>/dev/null \
-  && cmp -s <(jq -cS 'del(.generated, .refs)' "$prev") <(jq -cS 'del(.generated, .refs)' "$WORK/tool-catalog.json"); then
+  && cmp -s <(jq -cS "$CONTENT" "$prev") <(jq -cS "$CONTENT" "$WORK/tool-catalog.json"); then
   unchanged=1
 fi
 
