@@ -139,26 +139,36 @@ fi
 NOTES=$(printf '%s\nentries: %s\n\nCompiled from the mise registry and the aqua registry (both MIT; license texts embedded in the artifact), plus the cplieger tools in first-party.json. Consumers fetch `releases/latest/download/tool-catalog.json`.\n' "$STAMP" "$ENTRIES")
 gh release create "$TAG" "$WORK/tool-catalog.json" --repo "$REPO" --title "$TAG" --latest --notes "$NOTES"
 
-# The stable latest URL must now serve THIS release's asset: a pointer that did
-# not move is exactly the failure consumers cannot see. GitHub repoints that
-# redirect a moment AFTER the release exists, so poll it: run 34770660949 read
-# it 47ms after creation, got the previous tag, and failed a publish that was
-# correct (the four preceding successful runs measured 89-208ms).
+# The stable latest URL must serve THIS release's asset; a pointer that did not
+# move is the failure consumers cannot see. GitHub's latest-download redirect is
+# cached and lags the release (run 34770660949 read the previous tag 47ms after
+# creation; https://github.com/cplieger/animap/actions/runs/38617059716 lagged a
+# minute), so the delay doubles from 5 s to 60 s and the poll gives up at 600 s
+# elapsed, curl time included (poll 14); 30 polls bound a clock that steps back.
+# A failed curl is retried, never read as another tag.
 LATEST_URL="https://github.com/${REPO}/releases/latest/download/tool-catalog.json"
-ATTEMPTS=10
-attempt=1
+delay=5
+polls=0
+start=$(date +%s)
 while :; do
-  LOCATION=$(curl -sI -o /dev/null -w '%{redirect_url}' --connect-timeout 10 --max-time 20 "$LATEST_URL" || true)
-  case "$LOCATION" in
-    *"/${TAG}/"*)
-      echo "publish: released ${TAG} (${ENTRIES} entries); latest pointer verified"
-      break
-      ;;
-  esac
-  if [ "$attempt" -ge "$ATTEMPTS" ]; then
-    echo "publish: ERROR released ${TAG} but the latest download URL resolves to: ${LOCATION}" >&2
+  rc=0
+  LOCATION=$(curl -sI -o /dev/null -w '%{redirect_url}' --connect-timeout 10 --max-time 20 "$LATEST_URL") || rc=$?
+  polls=$((polls + 1))
+  elapsed=$(($(date +%s) - start))
+  if [ "$rc" -ne 0 ]; then
+    LOCATION="nothing, curl exited ${rc}"
+  else
+    case "$LOCATION" in
+      *"/${TAG}/"*)
+        echo "publish: released ${TAG} (${ENTRIES} entries); latest pointer verified after ${polls} polls over ${elapsed}s"
+        break
+        ;;
+    esac
+  fi
+  if [ "$elapsed" -ge 600 ] || [ "$polls" -ge 30 ]; then
+    echo "publish: ERROR released ${TAG} but after ${polls} polls over ${elapsed}s the latest download URL resolves to: ${LOCATION:-no redirect}" >&2
     exit 1
   fi
-  attempt=$((attempt + 1))
-  sleep 3
+  sleep "$delay"
+  delay=$((delay * 2 > 60 ? 60 : delay * 2))
 done
