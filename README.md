@@ -21,11 +21,11 @@ The file holds:
 - The tool each package source needs installed first: `node` for `npm:`, `uv` for `pip:`, `go` for `go:` and `rust` for `cargo:`.
 - The registry versions it was compiled from, the MIT license texts of both registries and the time it was compiled.
 
-The format is the `Catalog` type of the toolbelt Go module, documented on [pkg.go.dev](https://pkg.go.dev/github.com/cplieger/toolbelt/v3#Catalog). Each release is compiled by the toolbelt version that `.github/workflows/publish.yaml` pins, so the file matches that version's format. An older toolbelt engine ignores the fields a newer one added. A release carries no signature or separate checksum file.
+The format is the `Catalog` type of the toolbelt Go module, documented on [pkg.go.dev](https://pkg.go.dev/github.com/cplieger/toolbelt/v3#Catalog). Each release is compiled by the toolbelt version that `.github/workflows/publish.yaml` pins, so the file matches that version's format. An older toolbelt engine ignores the fields it does not know. If one install source has a form that engine cannot read, it refuses the whole downloaded file and keeps the catalog it was using. A release carries no signature or separate checksum file.
 
 ## Using it with toolbelt
 
-toolbelt's `DefaultCatalogURL` is the URL above. With `Config.Refresh` set, the engine downloads the catalog on its `Interval` and whenever you call `RefreshCatalog`. An `Interval` of zero keeps downloads on demand only. `ParseCatalogRefresh` turns a setting such as `24h` or `off` into that interval, with 24 hours as its default. The engine checks each download, including that it has the tool names you list in `Require`. It saves the download under its config folder and keeps its last good catalog when a download or a check fails. The [toolbelt README](https://github.com/cplieger/toolbelt) shows the setup.
+Set `Config.Refresh.URL` to toolbelt's `DefaultCatalogURL`, the URL above. The engine then queues a download when you call `RefreshCatalog` and, with a positive `Interval`, on a schedule. It checks each download and keeps the catalog it was using when the download or a check fails. toolbelt's [catalog guide](https://github.com/cplieger/toolbelt/blob/dev/docs/catalog.md#runtime-refresh) lists the checks, where the engine saves a download and which catalog it loads at start. The [toolbelt README](https://github.com/cplieger/toolbelt) shows the setup.
 
 Consider mise's [`registry_floating` setting](https://mise.jdx.dev/configuration/settings.html) if you want mise itself to use the newest registries. It fetches the latest mise and aqua registries and falls back to the copies bundled with your mise release.
 
