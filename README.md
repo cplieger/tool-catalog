@@ -25,9 +25,7 @@ The format is the `Catalog` type of the toolbelt Go module, documented on [pkg.g
 
 ## Using it with toolbelt
 
-Set `Config.Refresh.URL` to toolbelt's `DefaultCatalogURL`, the URL above. With `Config.Refresh` set, `RefreshCatalog` queues a download, and a positive `Interval` also queues one on a schedule. An `Interval` of zero or less keeps downloads on demand only. `DefaultCatalogRefresh` is 24 hours. `New` raises a positive `Interval` below one hour to one hour, and lowers one above 30 days to 30 days.
-
-The engine checks each download. It applies the files in `CatalogOverlays` first, then checks that every name or alias in `Require` resolves to an entry it can install. It saves the download in its config folder before it switches to it. It switches even when the save fails. A restart then starts from the catalog it saved last, or from the one the app ships with if it saved none. When a download or a check fails, it keeps the catalog it was using. The [toolbelt README](https://github.com/cplieger/toolbelt) shows the setup.
+Set `Config.Refresh.URL` to toolbelt's `DefaultCatalogURL`, the URL above. The engine then queues a download when you call `RefreshCatalog` and, with a positive `Interval`, on a schedule. It checks each download and keeps the catalog it was using when the download or a check fails. toolbelt's [catalog guide](https://github.com/cplieger/toolbelt/blob/dev/docs/catalog.md#runtime-refresh) lists the checks, where the engine saves a download and which catalog it loads at start. The [toolbelt README](https://github.com/cplieger/toolbelt) shows the setup.
 
 Consider mise's [`registry_floating` setting](https://mise.jdx.dev/configuration/settings.html) if you want mise itself to use the newest registries. It fetches the latest mise and aqua registries and falls back to the copies bundled with your mise release.
 
