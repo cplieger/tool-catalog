@@ -44,9 +44,9 @@ Each release's notes record the registry tags and commits, the toolbelt version,
 
 ## Whether the tools can be installed
 
-The steps above check that a tool has install data, not that the data is right. So a run every day at 01:41 UTC takes a 28th of the tools, installs each for real on Linux amd64 with toolbelt, starts it once and removes it. One issue with the label `broken-tools` names those that could not be installed, with the reason. The run tries these every day, and takes a tool off the list as soon as it installs. The run uses GitHub's Ubuntu machine, which has more system libraries than a small container image. So a tool that installs there can still lack a library in yours.
+The steps above check that a tool has install data, not that the data is right. So a run every day at 01:41 UTC takes a 28th of the tools, installs each for real on Linux amd64 with toolbelt, starts it once and removes it. One issue with the label `broken-tools` names those that could not be installed, with the reason, except the ones in [`not-installable.txt`](not-installable.txt), whose reason stands there. The run tries each tool of the issue again every day, and takes it off the list as soon as it installs. The run uses GitHub's Ubuntu machine, which has more system libraries than a small container image. So a tool that installs there can still lack a library in yours.
 
-The issue leaves out the tools in [`not-installable.txt`](not-installable.txt), each for the reason that stands there. The run tries them like the others, and they stay in the catalog.
+A tool that could not be installed stays in the catalog.
 
 ## Building locally
 

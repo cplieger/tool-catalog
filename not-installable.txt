@@ -2,4 +2,4 @@
 # It tries them like the others.
 buck2: toolbelt found only pre-releases of it on GitHub, and takes one when the tool's "prereleases" is set
 grok: its download names no newest version, so toolbelt needs one written by hand
-hurl: 8.1.0 did not start on GitHub's machine, which had no libxml2.so.2; Debian 13 has it in its package libxml2
+hurl: 8.1.0 did not find libxml2.so.2 on GitHub's machine; Debian 13 has it in its package libxml2
