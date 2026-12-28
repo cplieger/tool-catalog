@@ -1,5 +1,5 @@
-# Tools that the daily trial cannot install and that nobody has to repair here, one a
-# line, each with its reason. The trial leaves them out of its issue.
-buck2: every release on GitHub is a pre-release, which a person takes by setting "prereleases" on it
+# Tools that the daily trial leaves out of its issue, one a line, each with its reason.
+# It tries them like the others.
+buck2: toolbelt found only pre-releases of it on GitHub, and takes one when the tool's "prereleases" is set
 grok: its download names no newest version, so toolbelt needs one written by hand
-hurl: 8.1.0 needs libxml2.so.2, which Debian 13 has in libxml2 and Ubuntu 26.04 has not
+hurl: 8.1.0 did not start on GitHub's machine, which had no libxml2.so.2; Debian 13 has it in its package libxml2
