@@ -18,7 +18,7 @@ LABEL="broken-tools"
 
 if ! [ -f "$TRIES" ] || [ -L "$TRIES" ] || [ "$(stat -c %s "$TRIES")" -gt 1000000 ] || ! jq -e '
     def text: . == null or type == "string";
-    (.tools | type) == "array" and (.tools | length) <= 300 and all(.tools[];
+    (.tools | type) == "array" and (.tools | length) > 0 and (.tools | length) <= 300 and all(.tools[];
       (.name | type == "string" and test("^[A-Za-z0-9@][A-Za-z0-9@._/-]{0,99}\\z"))
       and (.source | text) and (.version | text) and (.error | text))' >/dev/null 2>&1 <"$TRIES"; then
   echo "report-tries: ${TRIES} is no report of a trial, so the issue stays as it is" >&2
@@ -37,8 +37,7 @@ known=$(sed -e '/^#/d' -e 's/:.*//' "$ROOT/not-installable.txt" | jq -R . | jq -
 today=$(jq --argjson before "$before" '[.tools[] | select(.name as $n | $before | any(.name == $n) | not)]' "$TRIES")
 read -r tried broken < <(jq -r '[length, ([.[] | select(.error != null)] | length)] | @tsv' <<<"$today")
 if [ "$broken" -ge 5 ] && [ $((broken * 2)) -gt "$tried" ]; then
-  why=$(jq -r 'first(.[].error // empty) | gsub("[\\p{Cc}\\p{Cf}]"; " ") | .[0:300]' <<<"$today")
-  echo "report-tries: ${broken} of ${tried} tools failed, the first with \"${why}\". The run is at fault, so the issue stays as it is" >&2
+  echo "report-tries: ${broken} of today's ${tried} tools failed, so the run is at fault and the issue stays as it is. The log of the job before says why" >&2
   exit 1
 fi
 
