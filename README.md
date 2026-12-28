@@ -44,7 +44,7 @@ Each release's notes record the registry tags and commits, the toolbelt version,
 
 ## Whether the tools can be installed
 
-The steps above check that a tool has install data, not that the data is right. So a run every day at 02:41 UTC takes a 28th of the tools, installs each for real on Linux amd64 with toolbelt, starts it once and removes it. One issue with the label `broken-tools` names those that could not be installed, with the reason. The run tries these every day, and takes a tool off the list as soon as it installs.
+The steps above check that a tool has install data, not that the data is right. So a run every day at 01:41 UTC takes a 28th of the tools, installs each for real on Linux amd64 with toolbelt, starts it once and removes it. One issue with the label `broken-tools` names those that could not be installed, with the reason. The run tries these every day, and takes a tool off the list as soon as it installs. When a run breaks off, the issue says that too.
 
 [`not-installable.txt`](not-installable.txt) names the tools that cannot be installed for good, each with its reason. They stay in the catalog.
 

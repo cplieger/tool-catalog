@@ -1,9 +1,11 @@
 #!/bin/bash
 # Keep one issue that names the tools which could not be installed. Reads
-# tries.json, whose error texts come from other people's programs.
+# tries.json, whose error texts come from other people's programs. Without that
+# file the run broke off, and the issue says so.
 #
 # Environment:
 #   GH_TOKEN   (required) may write issues
+#   RUN_URL    (optional) the run, for the line about one that broke off
 #   DRY_RUN=1  (optional) print the issue instead
 set -euo pipefail
 
@@ -17,6 +19,11 @@ issue=$(gh issue list --repo "$REPO" --label "$LABEL" --state open --limit 1 --j
 number=$(jq -r '.number // ""' <<<"$issue")
 before=$(jq -r '.body // ""' <<<"$issue" | sed -n 's/^<!-- tries: \(.*\) -->\r\{0,1\}$/\1/p')
 jq -e 'type == "array"' >/dev/null 2>&1 <<<"$before" || before='[]'
+broken=""
+if ! jq -e '.tools' >/dev/null 2>&1 <tries.json; then
+  broken="**The run of $(date -u +%F) broke off, so nothing was tried.** ${RUN_URL:-}"
+  echo '{"tools": []}' >tries.json
+fi
 known=$(sed -e '/^#/d' -e 's/:.*//' "$ROOT/not-installable.txt" | jq -R . | jq -s .)
 
 # What was tried today replaces what is known of it, and the day it began stays.
@@ -32,7 +39,7 @@ after=$(jq -n --argjson before "$before" --argjson known "$known" --arg today "$
   | map(select(.name as $n | $known | index($n) | not)) | sort_by(.name)')
 count=$(jq length <<<"$after")
 
-if [ "$count" = 0 ]; then
+if [ "$count" = 0 ] && [ -z "$broken" ]; then
   echo "report-tries: every tool that was tried can be installed"
   if [ -n "$number" ] && [ "$DRY_RUN" != 1 ]; then
     gh issue close "$number" --repo "$REPO" --comment "Every tool named here can be installed again."
@@ -40,7 +47,8 @@ if [ "$count" = 0 ]; then
   exit 0
 fi
 
-body=$(jq -r '
+body=$(jq -r --arg broken "$broken" '
+  (if $broken == "" then empty else $broken, "" end),
   "toolbelt could not install these tools of the catalog. A run every day tries a 28th of the catalog and each tool named here, and takes a tool off the list as soon as it installs.",
   "",
   "| Tool | Source | Version | Since | Why |",
