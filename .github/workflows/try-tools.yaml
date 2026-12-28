@@ -18,6 +18,10 @@ on:
 
 permissions: {}
 
+# A program that the first job runs could take the job's token for the cache and
+# leave a file there for another workflow.
+cache-mode: none
+
 concurrency:
   group: try-tools
   cancel-in-progress: false
@@ -55,9 +59,7 @@ jobs:
           retention-days: 30
 
   report:
-    # Also after a run that broke or ran out of time: the issue then says that.
     needs: install
-    if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -68,7 +70,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        continue-on-error: true
         with:
           name: tries
           # Outside the checkout: the job before ran foreign programs, so what it
@@ -78,5 +79,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TRIES: ${{ runner.temp }}/tries/tries.json
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: bash scripts/report-tries.sh
