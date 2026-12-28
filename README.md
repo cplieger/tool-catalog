@@ -42,6 +42,12 @@ Consider mise's [`registry_floating` setting](https://mise.jdx.dev/configuration
 
 Each release's notes record the registry tags and commits, the toolbelt version, digests of `required-floor.txt` and `first-party.json`, and the number of tools. If a download, the compile or the floor check fails, nothing is published and the previous release stays the latest. A daily run at 05:17 UTC publishes again when an earlier publish failed and publishes nothing otherwise.
 
+## Whether the tools can be installed
+
+The steps above check that a tool has install data, not that the data is right. So a run every day at 02:41 UTC takes a 28th of the tools, installs each for real on Linux amd64 with toolbelt, starts it once and removes it. One issue with the label `broken-tools` names those that could not be installed, with the reason. The run tries these every day, and takes a tool off the list as soon as it installs.
+
+[`not-installable.txt`](not-installable.txt) names the tools that cannot be installed for good, each with its reason. They stay in the catalog.
+
 ## Building locally
 
 From the repository root:
