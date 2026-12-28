@@ -31,6 +31,17 @@ before=$(jq -r '.body // ""' <<<"$issue" | sed -n 's/^<!-- tries: \(.*\) -->\r\{
 jq -e 'type == "array"' >/dev/null 2>&1 <<<"$before" || before='[]'
 known=$(sed -e '/^#/d' -e 's/:.*//' "$ROOT/not-installable.txt" | jq -R . | jq -s .)
 
+# When most of today's tools fail, the machine or the network is at fault and no tool
+# is: once GitHub's own API could not be reached from the machine the run was given.
+# The tools the issue names already are left out, since they fail every day.
+today=$(jq --argjson before "$before" '[.tools[] | select(.name as $n | $before | any(.name == $n) | not)]' "$TRIES")
+read -r tried broken < <(jq -r '[length, ([.[] | select(.error != null)] | length)] | @tsv' <<<"$today")
+if [ "$broken" -ge 5 ] && [ $((broken * 2)) -gt "$tried" ]; then
+  why=$(jq -r 'first(.[].error // empty) | gsub("[\\p{Cc}\\p{Cf}]"; " ") | .[0:300]' <<<"$today")
+  echo "report-tries: ${broken} of ${tried} tools failed, the first with \"${why}\". The run is at fault, so the issue stays as it is" >&2
+  exit 1
+fi
+
 # Every tool the issue names was tried again, so what failed now is the whole list.
 failed=$(jq -n --argjson before "$before" --argjson known "$known" --arg today "$(date -u +%F)" --slurpfile tries "$TRIES" '
   def words: gsub("[\\p{Cc}\\p{Cf}]"; " ") | gsub("[`|<>]"; "'"'"'") | gsub(" +"; " ") | .[0:120];
