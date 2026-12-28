@@ -1,0 +1,82 @@
+# Install the catalog's tools for real, a 28th of them each day, and keep one
+# issue that names those which cannot be installed. The publish run checks only
+# that a tool has install data, so a wrong download address or a program that does
+# not start shows here alone.
+name: Try tools
+
+on:
+  schedule:
+    - cron: "41 1 * * *"
+  workflow_dispatch:
+    inputs:
+      part:
+        description: Which of the 28 parts, today's when empty
+        type: string
+      also:
+        description: More tools, separated by commas
+        type: string
+
+permissions: {}
+
+# A program that the first job runs could take the job's token for the cache and
+# leave a file there for another workflow.
+cache-mode: none
+
+concurrency:
+  group: try-tools
+  cancel-in-progress: false
+
+jobs:
+  install:
+    # This job runs every program it installs, so it may only read.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "stable"
+          cache: false # nothing to key a module cache on (no go.mod here)
+      - name: Install this part of the catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PART: ${{ inputs.part }}
+          ALSO: ${{ inputs.also }}
+          GOTOOLCHAIN: auto # as in publish.yaml
+          # renovate: datasource=go depName=github.com/cplieger/toolbelt/v3
+          TOOLCATALOG_VERSION: v3.16.0-dev.225
+        run: bash scripts/try-tools.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tries
+          path: tries.json
+          if-no-files-found: error
+          retention-days: 30
+
+  report:
+    needs: install
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tries
+          # Outside the checkout: the job before ran foreign programs, so what it
+          # hands over must not be able to replace a script of this one.
+          path: ${{ runner.temp }}/tries
+      - name: Keep the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIES: ${{ runner.temp }}/tries/tries.json
+        run: bash scripts/report-tries.sh
