@@ -71,8 +71,12 @@ jobs:
         continue-on-error: true
         with:
           name: tries
+          # Outside the checkout: the job before ran foreign programs, so what it
+          # hands over must not be able to replace a script of this one.
+          path: ${{ runner.temp }}/tries
       - name: Keep the issue
         env:
           GH_TOKEN: ${{ github.token }}
+          TRIES: ${{ runner.temp }}/tries/tries.json
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: bash scripts/report-tries.sh
