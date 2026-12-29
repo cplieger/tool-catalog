@@ -18,7 +18,7 @@ LABEL="broken-tools"
 
 if ! [ -f "$TRIES" ] || [ -L "$TRIES" ] || [ "$(stat -c %s "$TRIES")" -gt 1000000 ] || ! jq -e '
     def text: . == null or type == "string";
-    (.tools | type) == "array" and (.tools | length) <= 300 and all(.tools[];
+    (.tools | type) == "array" and (.tools | length) > 0 and (.tools | length) <= 300 and all(.tools[];
       (.name | type == "string" and test("^[A-Za-z0-9@][A-Za-z0-9@._/-]{0,99}\\z"))
       and (.source | text) and (.version | text) and (.error | text))' >/dev/null 2>&1 <"$TRIES"; then
   echo "report-tries: ${TRIES} is no report of a trial, so the issue stays as it is" >&2
@@ -30,6 +30,16 @@ number=$(jq -r '.number // ""' <<<"$issue")
 before=$(jq -r '.body // ""' <<<"$issue" | sed -n 's/^<!-- tries: \(.*\) -->\r\{0,1\}$/\1/p')
 jq -e 'type == "array"' >/dev/null 2>&1 <<<"$before" || before='[]'
 known=$(sed -e '/^#/d' -e 's/:.*//' "$ROOT/not-installable.txt" | jq -R . | jq -s .)
+
+# When most of today's tools fail, the machine or the network is at fault and no tool
+# is: once GitHub's own API could not be reached from the machine the run was given.
+# The tools the issue names already are left out, since they fail every day.
+today=$(jq --argjson before "$before" '[.tools[] | select(.name as $n | $before | any(.name == $n) | not)]' "$TRIES")
+read -r tried broken < <(jq -r '[length, ([.[] | select(.error != null)] | length)] | @tsv' <<<"$today")
+if [ "$broken" -ge 5 ] && [ $((broken * 2)) -gt "$tried" ]; then
+  echo "report-tries: ${broken} of today's ${tried} tools failed, so the run is at fault and the issue stays as it is. The log of the job before says why" >&2
+  exit 1
+fi
 
 # Every tool the issue names was tried again, so what failed now is the whole list.
 failed=$(jq -n --argjson before "$before" --argjson known "$known" --arg today "$(date -u +%F)" --slurpfile tries "$TRIES" '

@@ -15,7 +15,9 @@ PART="${PART:-$(($(date -u +%s) / 86400 % 28 + 1))}"
 ALSO="${ALSO:-}"
 
 # The tools that failed before are tried every day, until they install.
-open=$(gh api -X GET "repos/${REPO}/issues" -f state=open -f labels=broken-tools -f creator='github-actions[bot]' --jq '.[0].body // ""')
+open=$(curl --fail --silent --show-error --retry 5 --retry-all-errors --header @- \
+  "https://api.github.com/repos/${REPO}/issues?state=open&labels=broken-tools&creator=github-actions%5Bbot%5D" \
+  <<<"Authorization: Bearer ${GH_TOKEN:-}" | jq -r '.[0].body // ""')
 named=$(sed -n 's/^<!-- tries: \(.*\) -->\r\{0,1\}$/\1/p' <<<"$open" | jq -r '[.[].name | select(test("^[A-Za-z0-9@][A-Za-z0-9@._/-]*$"))] | join(",")' 2>/dev/null || true)
 
 curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output tool-catalog.json \

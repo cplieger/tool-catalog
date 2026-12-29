@@ -30,6 +30,13 @@ jobs:
   install:
     # This job runs every program it installs, so it may only read.
     runs-on: ubuntu-26.04
+    # The system toolbelt's apps run on. Some of GitHub's machines also send their own
+    # programs to api.github.com through a proxy on 127.0.0.2, an address toolbelt
+    # refuses, and a container's not (https://github.com/actions/runner-images/issues/15583).
+    container: buildpack-deps:trixie@sha256:9ee2912b56201d736f585ef31f2ded84cd003b072c500d771d754d02c7f66dcc
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 240
     permissions:
       contents: read
@@ -42,6 +49,7 @@ jobs:
         with:
           go-version: "stable"
           cache: false # nothing to key a module cache on (no go.mod here)
+      - run: apt-get update -qq && apt-get install -y -qq jq zstd
       - name: Install this part of the catalog
         env:
           GH_TOKEN: ${{ github.token }}
