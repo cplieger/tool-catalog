@@ -1,6 +1,6 @@
 # Tools that the daily trial leaves out of its issue, one a line, each with its reason.
 # It tries them like the others.
-adr-tools: its script looks for adr-config in the folder it is started from, which is the one with toolbelt's link, and adr-config lies only beside the script itself
+adr-tools: its script looks for adr-config beside the path it is called by, which is toolbelt's link, and adr-config lies only beside the real script
 buck2: toolbelt found only pre-releases of it on GitHub, and takes one when the tool's "prereleases" is set
 grok: its download names no newest version, so toolbelt needs one written by hand
 llama.cpp: its newest release, v1.2.0, holds no program and counts as newer than the pre-releases that do, so toolbelt needs the version of a build written by hand, such as b13792
