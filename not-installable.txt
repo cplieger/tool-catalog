@@ -2,7 +2,7 @@
 # It tries them like the others.
 adr-tools: its script looks for adr-config beside the path it is called by, which is toolbelt's link, and adr-config lies only beside the real script
 amp: its own install script has to run, and toolbelt lets it only where the tool's "allow_scripts" is set
-buck2: all its versions are dates that GitHub marks as pre-releases, and toolbelt reads no version number in them, with "prereleases" set too, so it needs one written by hand, such as 2026-12-15
+buck2: its pre-releases are named by a date, in which toolbelt finds no version, with "prereleases" set too; it installs at one written by hand, such as 2026-12-15
 grok: its download names no newest version, so toolbelt needs one written by hand
 llama.cpp: its newest release, v1.2.0, holds no program and counts as newer than the pre-releases that do, so toolbelt needs the version of a build written by hand, such as b13792
-xtool: it publishes AppImages alone for Linux, and toolbelt does not install those
+xtool: its newest release, 1.27.0, has AppImages alone for Linux, and toolbelt does not install those
