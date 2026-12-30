@@ -1,6 +1,8 @@
 # Tools that the daily trial leaves out of its issue, one a line, each with its reason.
 # It tries them like the others.
 adr-tools: its script looks for adr-config beside the path it is called by, which is toolbelt's link, and adr-config lies only beside the real script
-buck2: toolbelt found only pre-releases of it on GitHub, and takes one when the tool's "prereleases" is set
+amp: its own install script has to run, and toolbelt lets it only where the tool's "allow_scripts" is set
+buck2: all its versions are dates that GitHub marks as pre-releases, and toolbelt picks none of them, so it needs one written by hand, such as 2026-12-15
 grok: its download names no newest version, so toolbelt needs one written by hand
 llama.cpp: its newest release, v1.2.0, holds no program and counts as newer than the pre-releases that do, so toolbelt needs the version of a build written by hand, such as b13792
+xtool: its file for Linux is an AppImage, which toolbelt does not install
