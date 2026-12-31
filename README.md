@@ -18,7 +18,7 @@ The file holds:
 - The cplieger tools the mise registry does not list, from [`first-party.json`](first-party.json). Each installs from its GitHub release, checked against the `.sha256` file published beside each binary: through its aqua registry definition when aqua lists it, otherwise directly.
 - For each `aqua:` tool, the aqua registry's install definition. When aqua records it, the definition also says where the tool's release checksums are published.
 - The registry tools that have no usable install source, each with the reason, such as a mise `vfox:` plugin or no Linux build.
-- The tool each package source needs installed first: `node` for `npm:`, `uv` for `pip:`, `go` for `go:` and `rust` for `cargo:`. `npm` and `yarn` are Node.js programs, so [`first-party.json`](first-party.json) adds that each needs `node`. toolbelt then installs Node.js along with them.
+- The tool each package source needs installed first: `node` for `npm:`, `uv` for `pip:`, `go` for `go:` and `rust` for `cargo:`. `npm` and `yarn` are Node.js programs, so [`first-party.json`](first-party.json) adds that each needs `node`. toolbelt then installs its own Node.js first.
 - The registry versions it was compiled from, the MIT license texts of both registries and the time it was compiled.
 
 The format is the `Catalog` type of the toolbelt Go module, documented on [pkg.go.dev](https://pkg.go.dev/github.com/cplieger/toolbelt/v3#Catalog). Each release is compiled by the toolbelt version that `.github/workflows/publish.yaml` pins, so the file matches that version's format. An older toolbelt engine ignores the fields it does not know. If one install source has a form that engine cannot read, it refuses the whole downloaded file and keeps the catalog it was using. A release carries no signature or separate checksum file.
@@ -35,7 +35,7 @@ Consider mise's [`registry_floating` setting](https://mise.jdx.dev/configuration
 
 - It stops early, publishing nothing, when the newest release already has the same registry commits, toolbelt version, `required-floor.txt` and `first-party.json`.
 - It downloads each registry by commit, so a moved upstream tag cannot change what a run reads.
-- It compiles the catalog with toolbelt's `toolcatalog` command, at the toolbelt version the workflow pins as `TOOLCATALOG_VERSION`, and adds the entries in `first-party.json`.
+- It compiles the catalog with toolbelt's `toolcatalog` command, at the toolbelt version the workflow pins as `TOOLCATALOG_VERSION`, and lays `first-party.json` over it, which adds tools and completes entries.
 - It checks that every tool in [`required-floor.txt`](required-floor.txt) has install data for Linux on amd64 and arm64. The file lists `go`, `node` and `uv`, which toolbelt needs to install `go:`, `npm:` and `pip:` tools. It also lists `rust-analyzer`, the only one of toolbelt's starter tools that the registries carry.
 - It stops, publishing nothing, when the new catalog matches the latest release's apart from its build time and the registry tags and commits it was compiled from.
 - It publishes a release tagged with the date, such as `v2026.10.03`, or with the time added for a second release that day, such as `v2026.10.03.1309`. Then it checks that the latest URL points at the new release.
