@@ -30,7 +30,7 @@ REPO="${GITHUB_REPOSITORY:-cplieger/tool-catalog}"
 # (the local-simulation `go run -C <lane> .` case).
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 FLOOR="$ROOT/required-floor.txt"
-# cplieger tools the mise registry does not list, merged over the registry data at compile.
+# Tools the mise registry does not list and what an entry of it lacks, merged over the registry data at compile.
 FIRST_PARTY="$ROOT/first-party.json"
 
 # Guard every pin: a malformed value must fail here, loudly, not as a 404
@@ -136,7 +136,7 @@ fi
 # exactly where GitHub's automatic latest selection is degenerate, and the
 # consumer contract IS the latest pointer.
 # shellcheck disable=SC2016 # the backticks are a markdown code span in the notes, not a command substitution
-NOTES=$(printf '%s\nentries: %s\n\nCompiled from the mise registry and the aqua registry (both MIT; license texts embedded in the artifact), plus the cplieger tools in first-party.json. Consumers fetch `releases/latest/download/tool-catalog.json`.\n' "$STAMP" "$ENTRIES")
+NOTES=$(printf '%s\nentries: %s\n\nCompiled from the mise registry and the aqua registry (both MIT; license texts embedded in the artifact), with the additions in first-party.json. Consumers fetch `releases/latest/download/tool-catalog.json`.\n' "$STAMP" "$ENTRIES")
 gh release create "$TAG" "$WORK/tool-catalog.json" --repo "$REPO" --title "$TAG" --latest --notes "$NOTES"
 
 # The stable latest URL must serve THIS release's asset; a pointer that did not
