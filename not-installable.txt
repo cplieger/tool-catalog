@@ -5,4 +5,5 @@ amp: its own install script has to run, and toolbelt lets it only where the tool
 buck2: its pre-releases are named by a date, in which toolbelt finds no version, with "prereleases" set too; it installs at one written by hand, such as 2026-12-15
 grok: its download names no newest version, so toolbelt needs one written by hand
 llama.cpp: its newest release, v1.2.0, holds no program and counts as newer than the pre-releases that do, so toolbelt needs the version of a build written by hand, such as b13792
+ols: it has no version command and waits as a language server instead, so toolbelt needs "probe": "odinfmt" on the tool, which checks its second program
 xtool: its newest release, 1.27.0, has AppImages alone for Linux, and toolbelt does not install those
