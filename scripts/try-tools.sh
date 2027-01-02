@@ -10,7 +10,7 @@
 set -euo pipefail
 
 TOOLCATALOG_VERSION="${TOOLCATALOG_VERSION:?set TOOLCATALOG_VERSION (toolbelt tag, e.g. v3.0.1)}"
-REPO="${GITHUB_REPOSITORY:-cplieger/tool-catalog}"
+REPO="${GITHUB_REPOSITORY:-escarcelle/tool-catalog}"
 PART="${PART:-$(($(date -u +%s) / 86400 % 28 + 1))}"
 ALSO="${ALSO:-}"
 

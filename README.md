@@ -1,6 +1,6 @@
 # tool-catalog
 
-[![License](https://img.shields.io/github/license/cplieger/tool-catalog)](LICENSE)
+[![License](https://img.shields.io/github/license/escarcelle/tool-catalog)](LICENSE)
 
 tool-catalog publishes `tool-catalog.json`, a list of about 900 developer tools and how to install each one, for the [toolbelt](https://github.com/cplieger/toolbelt) Go engine. It joins the mise and aqua registries into one file and rebuilds it after each release of either registry. Any program can download the file, and it uses toolbelt's `Catalog` format. The repository is licensed under Apache-2.0.
 
@@ -9,7 +9,7 @@ tool-catalog publishes `tool-catalog.json`, a list of about 900 developer tools 
 Each release holds one file of about 1.1 MB. Consumers fetch the newest one from a stable URL:
 
 ```text
-https://github.com/cplieger/tool-catalog/releases/latest/download/tool-catalog.json
+https://github.com/escarcelle/tool-catalog/releases/latest/download/tool-catalog.json
 ```
 
 The file holds:

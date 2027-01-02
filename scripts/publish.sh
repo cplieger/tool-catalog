@@ -25,7 +25,7 @@ case "$TOOLCATALOG_MAJOR" in
 esac
 TOOLCATALOG_RUN="${TOOLCATALOG_RUN:-go run ${TOOLCATALOG_MODULE}/cmd/toolcatalog@${TOOLCATALOG_VERSION}}"
 DRY_RUN="${DRY_RUN:-0}"
-REPO="${GITHUB_REPOSITORY:-cplieger/tool-catalog}"
+REPO="${GITHUB_REPOSITORY:-escarcelle/tool-catalog}"
 # Absolute: TOOLCATALOG_RUN may change the compiler's working directory
 # (the local-simulation `go run -C <lane> .` case).
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

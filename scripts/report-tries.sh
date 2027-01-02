@@ -9,7 +9,7 @@
 #   DRY_RUN=1  (optional) print the issue instead
 set -euo pipefail
 
-REPO="${GITHUB_REPOSITORY:-cplieger/tool-catalog}"
+REPO="${GITHUB_REPOSITORY:-escarcelle/tool-catalog}"
 DRY_RUN="${DRY_RUN:-0}"
 TRIES="${TRIES:-tries.json}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "The list is built from these two each day, so they come as soon as they are out.",
+      "matchDepNames": ["jdx/mise", "aquaproj/aqua-registry"],
+      "groupName": "tool registries",
+      "schedule": ["at any time"],
+      "minimumReleaseAge": null
+    }
+  ]
+}
