@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "The list is built from these two, so they come as soon as they are out.",
+      "matchDepNames": ["jdx/mise", "aquaproj/aqua-registry"],
+      "schedule": ["at any time"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Both together make one new list. A moved tag or a new main version stays alone and waits for somebody who looks.",
+      "matchDepNames": ["jdx/mise", "aquaproj/aqua-registry"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "tool registries"
+    },
+    {
+      "description": "toolbelt only builds the list here, and nearly all of its test versions build the same one, so it moves once a week.",
+      "matchPackageNames": ["github.com/cplieger/toolbelt/**", "go.escarcelle.dev/toolbelt"],
+      "groupName": "toolbelt",
+      "schedule": ["* 0-5 * * 1"]
+    }
+  ]
+}

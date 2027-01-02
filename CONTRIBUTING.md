@@ -1,6 +1,6 @@
 # Contributing to tool-catalog
 
-The [shared rules](https://github.com/cplieger/.github/blob/main/CONTRIBUTING.md) for commits, synced files, checks and review apply here.
+The [shared rules](https://github.com/escarcelle/.github/blob/dev/CONTRIBUTING.md) for commits, checks and review apply here, with one difference: this repository has no `dev` branch, so open your pull request into `main`.
 
 ## Rules
 
