@@ -49,7 +49,7 @@ jobs:
         with:
           go-version: "stable"
           cache: false # nothing to key a module cache on (no go.mod here)
-      - run: apt-get update -qq && apt-get install -y -qq jq zstd
+      - run: apt-get update -qq && apt-get install -y -qq jq zstd default-jre-headless # Java for kotlin
       - name: Install this part of the catalog
         env:
           GH_TOKEN: ${{ github.token }}
